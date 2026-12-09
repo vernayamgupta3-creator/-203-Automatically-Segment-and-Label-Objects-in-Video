@@ -54,7 +54,7 @@ The pipeline then automatically generates segmentation masks, visualization vide
          YOLOX DETECTOR          DeepLab
               │              Semantic Segmentation
               ▼                     │
-       Object Bounding Boxes       │
+       Object Bounding Boxes        │
               │                     │
               ▼                     │
              SAM                    │
@@ -243,33 +243,6 @@ The quality of the generated masks depends on the trained YOLOX, SAM, and DeepLa
 Automatically generated labels should be reviewed when high-quality ground truth annotations are required.
 
 Generated videos, masks, temporary files, and large model files are excluded from version control where appropriate.
-
----
-
-## 🔮 Future Improvements
-
-Potential extensions include:
-
-- Temporal tracking between frames
-- Temporal mask consistency
-- Higher frame sampling rates
-- Quantitative IoU and Dice evaluation
-- Precision and recall benchmarking
-- GPU performance benchmarking
-- Additional traffic categories
-- Automated mask refinement
-
----
-
-## 👨‍💻 Author
-
-**Vernayam Gupta**
-
-GitHub: [@vernayamgupta3-creator](https://github.com/vernayamgupta3-creator)
-
-Project repository:
-
-[Automatic Traffic Video Segmentation and Labeling](https://github.com/vernayamgupta3-creator/-203-Automatically-Segment-and-Label-Objects-in-Video)
 
 ---
 
