@@ -12,7 +12,7 @@ A MATLAB-based computer vision pipeline that combines YOLOX, Segment Anything Mo
 
 ## 1. Overview
 
-Creating pixel-level annotations for traffic scenes is a time-consuming task, particularly when working with video data. This project explores an automated approach to generating these annotations by combining object detection, instance segmentation, and semantic segmentation in a single MATLAB workflow.
+Creating pixel-level annotations for traffic scenes is a time consuming task, particularly when working with video data. This project explores an automated approach to generating these annotations by combining object detection, instance segmentation, and semantic segmentation in a single MATLAB workflow.
 
 Instead of relying on one model for every task, the system uses three complementary models:
 
@@ -20,18 +20,18 @@ Instead of relying on one model for every task, the system uses three complement
 - **Segment Anything Model (SAM)** generates pixel-level masks for detected objects.
 - **DeepLab** classifies the surrounding road scene into semantic categories.
 
-Their outputs are combined into a unified nine-class pixel-label representation. The generated annotations can be visualized and used to prepare data for further computer vision and deep learning workflows.
+Their outputs are combined into a unified nine class pixel-label representation. The generated annotations can be visualized and used to prepare data for further computer vision and deep learning workflows.
 
 The repository also includes a separate experimental pipeline for persistent vehicle tracking.
 
 ## 2. Key Features
 
 - Automated processing of traffic videos.
-- Deep-learning-based object detection using YOLOX.
-- Object-level segmentation using SAM.
+- Deep learning-based object detection using YOLOX.
+- Object level segmentation using SAM.
 - Semantic road-scene segmentation using DeepLab.
 - Fusion of object and scene segmentation results.
-- Nine-class indexed pixel-label mask generation.
+- Nine class indexed pixel-label mask generation.
 - Color-coded segmentation visualization.
 - Export of processed video and segmentation masks.
 - MATLAB Ground Truth dataset generation.
@@ -85,10 +85,10 @@ The pipeline combines three models to represent both the road environment and in
 | Model | Responsibility |
 |---|---|
 | YOLOX | Detects relevant objects in traffic frames |
-| SAM | Produces object-level segmentation masks |
+| SAM | Produces object level segmentation masks |
 | DeepLab | Segments the surrounding road scene |
 
-This hybrid approach combines scene-level understanding with object-level segmentation.
+This hybrid approach combines scene level understanding with object level segmentation.
 
 ## 4. Segmentation Categories
 
@@ -352,13 +352,12 @@ These measurements describe one experimental tracking run. They are not semantic
 
 ### Evaluation transparency
 
-The project currently reports processing and tracking measurements from the tested runs. It does not claim a verified benchmark-level pixel segmentation accuracy.
-
+The project reports processing and tracking measurements from the tested runs. 
 Automatically generated masks should be reviewed before being treated as ground-truth annotations for model training or evaluation.
 
 ## 11. Generative AI and Development Disclosure
 
-Generative AI tools were used as supporting tools during development for technical explanations, debugging assistance, exploring implementation alternatives, code review and documentation.
+Generative AI tools were used as supporting tools during development for technical assistance, debugging, exploring implementation alternatives, code review and documentation.
 
 AI-generated suggestions were reviewed and selectively adapted during development. The project author remains responsible for understanding, testing and verifying the submitted implementation and its results.
 
