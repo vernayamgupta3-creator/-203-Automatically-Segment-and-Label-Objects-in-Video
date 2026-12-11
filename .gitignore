@@ -1,8 +1,14 @@
-*.mp4*.avi*.mov*.m4v*.asvFINAL_SUBMISSION/Final_Models.matFINAL_SUBMISSION/*_Results/PixelLabels/
+# Local test videos
+*.mp4
+*.avi
+*.mov
+*.m4v
 
+# Keep the submission sample video
+!data/sample/download.mp4
 
+# MATLAB autosave files
+*.asv
 
-
-
-
-
+# Generated segmentation results
+*_Results/PixelLabels/
