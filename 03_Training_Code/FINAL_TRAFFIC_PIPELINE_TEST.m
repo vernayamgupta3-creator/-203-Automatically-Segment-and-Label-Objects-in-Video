@@ -63,16 +63,17 @@ pixelLabelNames = ["Road";"Footpath";"Building";"Tree";"Pole"; ...
                    "Vehicle";"Pedestrian";"TrafficLight";"Fence"];
 
 colorMap = [
-    0   0   0;
-    0   1   0;
-    1   1   0;
-    0.5 0   0.8;
-    0.5 0   0.8;
-    1   0   0;
-    1   0   0;
-    0   0   1;
-    1   0.5 0;
-    0.5 0   0.8];
+    0   0   0;       % Background
+    0   1   0;       % Road
+    1   1   0;       % Footpath
+    0.5 0   0.8;     % Building
+    0.5 0   0.8;     % Tree
+    1   0   0;       % Pole
+    1   0   0;       % Vehicle
+    0   0   1;       % Pedestrian
+    1   0.5 0;       % TrafficLight
+    0.5 0   0.8      % Fence
+];
 
 %% LOAD LABEL DEFINITIONS
 L = load(definitionsFile,'S');
