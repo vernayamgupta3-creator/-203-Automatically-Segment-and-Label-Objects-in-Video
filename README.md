@@ -1,6 +1,6 @@
 # Automatically Segment and Label Objects in Video
 
-A MATLAB-based computer vision pipeline that combines YOLOX, Segment Anything Model (SAM), and DeepLab to detect, segment, and label objects in traffic videos.
+A MATLAB-based computer vision pipeline that combines YOLOX, Segment Anything Model (SAM), and DeepLab to automatically detect, segment, track, and label objects in traffic videos.
 
 **Project:** MATLAB Challenge Project #203  
 **Domain:** Artificial Intelligence · Computer Vision · Deep Learning  
@@ -10,34 +10,35 @@ A MATLAB-based computer vision pipeline that combines YOLOX, Segment Anything Mo
 
 ---
 
-## 1. Overview
+## 1. Project Overview
 
-Creating pixel-level annotations for traffic scenes is a time-consuming task, particularly when working with video data. This project explores an automated approach to generating these annotations by combining object detection, instance segmentation, and semantic segmentation in a single MATLAB workflow.
+Creating pixel-level annotations for traffic scenes is a time-consuming task, particularly when working with video data. This project addresses that challenge through an automated MATLAB workflow combining object detection, instance segmentation, semantic segmentation, and vehicle tracking.
 
-Instead of relying on one model for every task, the system uses three complementary models:
+The pipeline uses three complementary models:
 
-- **YOLOX** detects relevant traffic objects.
-- **Segment Anything Model (SAM)** generates pixel-level masks for detected objects.
-- **DeepLab** classifies the surrounding road scene into semantic categories.
+- **YOLOX:** Detects relevant traffic objects.
+- **Segment Anything Model (SAM):** Generates pixel-level masks for detected objects.
+- **DeepLab:** Classifies the surrounding road scene into semantic categories.
 
-Their outputs are combined into a unified nine-class pixel-label representation. The generated annotations can be visualized and used to prepare data for further computer vision and deep learning workflows.
+The outputs are combined into a unified nine-class pixel-label representation. Vehicle tracking is integrated into the main pipeline to maintain vehicle identities across video frames.
 
-The repository also includes a separate experimental pipeline for persistent vehicle tracking.
+The project also includes a custom automation algorithm for MATLAB Video Labeler, allowing segmentation annotations to be generated automatically.
 
 ## 2. Key Features
 
-- Automated processing of traffic videos.
-- Deep-learning-based object detection using YOLOX.
-- Object-level segmentation using SAM.
-- Semantic road-scene segmentation using DeepLab.
-- Fusion of object and scene segmentation results.
-- Nine-class indexed pixel-label mask generation.
-- Color-coded segmentation visualization.
-- Export of processed video and segmentation masks.
+- Automated traffic-video processing.
+- YOLOX-based object detection.
+- SAM-based instance segmentation.
+- DeepLab-based semantic segmentation.
+- Fusion of object-level and scene-level segmentation.
+- Nine-class indexed pixel-label generation.
+- Persistent vehicle tracking with vehicle IDs.
+- Kalman-filter-based motion prediction.
+- Hungarian assignment for detection-to-track matching.
+- Custom MATLAB Video Labeler automation algorithm.
 - MATLAB Ground Truth dataset generation.
-- Integration with MATLAB Video Labeler.
-- Separate experimental persistent vehicle tracking implementation.
-- A sample video included for testing the pipeline.
+- Segmentation evaluation using pixel accuracy and mean IoU.
+- Export of segmentation masks, tracking data, and visualization videos.
 
 ## 3. System Architecture
 
@@ -48,43 +49,50 @@ The pipeline combines three models to represent both the road environment and in
                            |
                            v
                     VIDEO PROCESSING
-                    Frame Sampling
                            |
-              +------------+------------+
-              |                         |
-              v                         v
-         YOLOX DETECTOR              DeepLab
-         Object Detection       Semantic Segmentation
-              |                         |
-              v                         v
-       Detected Objects           Scene Labels
-              |
-              v
-             SAM
-      Instance Segmentation
-              |
-              +------------+
-                           |
-                           v
-                     MASK FUSION
+             +-------------+-------------+
+             |                           |
+             v                           v
+        YOLOX DETECTOR               DeepLab
+        Object Detection        Semantic Segmentation
+             |                           |
+             v                           v
+       Detected Objects             Scene Labels
+             |
+             v
+            SAM
+     Instance Segmentation
+             |
+             +-------------+
                            |
                            v
-                 NINE-CLASS LABEL MAP
+                      MASK FUSION
                            |
-              +------------+------------+
-              |            |            |
-              v            v            v
-          PNG MASKS    MASKED VIDEO   GROUND TRUTH
+                           v
+                  NINE-CLASS LABEL MAP
+                           |
+             +-------------+-------------+
+             |             |             |
+             v             v             v
+         PNG MASKS    MASKED VIDEO   GROUND TRUTH
                                          |
                                          v
-                                  MATLAB VIDEO LABELER
+                                 MATLAB VIDEO LABELER
+
+                  VEHICLE TRACKING
+                           |
+                  Kalman Prediction
+                           |
+                  Hungarian Assignment
+                           |
+                  Persistent Vehicle IDs
 ```
 
-### Role of each model
+### Role of Each Model
 
 | Model | Responsibility |
 |---|---|
-| YOLOX | Detects relevant objects in traffic frames |
+| YOLOX | Detects relevant traffic objects |
 | SAM | Produces object-level segmentation masks |
 | DeepLab | Segments the surrounding road scene |
 
@@ -106,12 +114,16 @@ The system uses nine target categories.
 | 8 | TrafficLight | YOLOX + SAM |
 | 9 | Fence | DeepLab |
 
-Background is represented separately by pixel value 0.
+Background is represented separately by pixel value `0`.
 
 ## 5. Repository Structure
 
 ```text
 .
+├── +vision/
+│   └── +labeler/
+│       └── TrafficSegmentationAutomation.m
+│
 ├── 01_Original_Models/
 │   ├── Final_Models.mat
 │   └── labelDefinitions.mat
@@ -122,12 +134,33 @@ Background is represented separately by pixel value 0.
 │
 ├── 03_Training_Code/
 │   ├── FINAL_TRAFFIC_PIPELINE_TEST.m
-│   ├── FINAL_TRAFFIC_PIPELINE_TRACKING.m
-│   └── train_traffic_v2.m
+│   ├── train_traffic_v2.m
+│   └── ...
+│
+├── 07_Test_Results/
+│   ├── Segmentation_IoU_Results.csv
+│   ├── Segmentation_Evaluation.mat
+│   ├── VideoLabeler_Final_Results/
+│   └── download7_Results/
+│       ├── Original_vs_Processed.mp4
+│       ├── video_download7_ProcessedVideo.mp4
+│       ├── download7_MaskedVideo.mp4
+│       ├── Final_GroundTruth.mat
+│       ├── Final_Pipeline_Settings.mat
+│       └── PixelLabels/
 │
 ├── data/
 │   └── sample/
-│       └── download.mp4
+│       └── download7.mp4
+│
+├── docs/
+│   ├── HOW_TO_USE.md
+│   ├── INSTALLATION.md
+│   ├── LIMITATIONS_AND_FUTURE_WORK.md
+│   ├── OUTPUTS_AND_RESULTS.md
+│   ├── PROJECT_OVERVIEW.md
+│   ├── REQUIREMENTS.md
+│   └── SYSTEM_ARCHITECTURE.md
 │
 ├── .gitattributes
 ├── .gitignore
@@ -135,41 +168,41 @@ Background is represented separately by pixel value 0.
 └── README.md
 ```
 
-### Main files
+### Main Files
 
 | File | Purpose |
 |---|---|
-| `FINAL_TRAFFIC_PIPELINE_TEST.m` | Main segmentation and annotation pipeline |
-| `FINAL_TRAFFIC_PIPELINE_TRACKING.m` | Experimental segmentation and persistent vehicle tracking |
-| `train_traffic_v2.m` | Semantic segmentation training pipeline |
-| `Final_Models.mat` | YOLOX, SAM and DeepLab model objects |
+| `FINAL_TRAFFIC_PIPELINE_TEST.m` | Main segmentation, annotation, and tracking pipeline |
+| `TrafficSegmentationAutomation.m` | Custom MATLAB Video Labeler automation algorithm |
+| `train_traffic_v2.m` | Semantic segmentation training workflow |
+| `Final_Models.mat` | YOLOX, SAM, and DeepLab model objects |
 | `labelDefinitions.mat` | Pixel-label definitions and category information |
 
-The training dataset contains 63 image and mask pairs.
+The training dataset contains 63 images and 63 corresponding masks.
 
 ## 6. Requirements and Dependencies
 
 The project was developed and tested using MATLAB R2025b.
 
-### Required MATLAB products
+### Required MATLAB Products
 
 - MATLAB
 - Computer Vision Toolbox
 - Deep Learning Toolbox
 - Image Processing Toolbox
 
-### Required model add-ons
+### Required Model Add-ons
 
-- Automated Visual Inspection Library for Computer Vision, including the YOLOX functionality for MATLAB R2025b.
+- Automated Visual Inspection Library for Computer Vision, including YOLOX functionality.
 - Image Processing Toolbox Model for Segment Anything Model.
 
-The pretrained YOLOX and SAM model functionality requires the corresponding model support packages. Install the required add-ons through MATLAB Add-On Explorer.
+The pretrained models require their corresponding MATLAB model support packages.
 
-The main pipeline also uses MATLAB video processing, semantic segmentation, Ground Truth and Video Labeler functionality.
+The pipeline also uses MATLAB video processing, semantic segmentation, Ground Truth, and Video Labeler functionality.
 
-**Note:** Add-on availability and naming can vary across MATLAB releases. The requirements above should be checked against the installed R2025b environment before running the project.
+**Note:** Add-on availability and naming may vary across MATLAB releases. Verify the required products and support packages in MATLAB R2025b before running the project.
 
-Useful documentation:
+### Useful Documentation
 
 - [Computer Vision Toolbox](https://www.mathworks.com/products/computer-vision.html)
 - [Deep Learning Toolbox](https://www.mathworks.com/products/deep-learning.html)
@@ -180,7 +213,7 @@ Useful documentation:
 
 ## 7. Installation and Setup
 
-### Step 1: Clone the repository
+### Step 1: Clone the Repository
 
 Install Git and Git LFS before downloading the repository.
 
@@ -196,36 +229,36 @@ Enter the repository:
 cd -203-Automatically-Segment-and-Label-Objects-in-Video
 ```
 
-Download the model files:
+Download the model and other large files:
 
 ```bash
 git lfs pull
 ```
 
-The pretrained models are stored using Git LFS because of their file size.
+The pretrained models and large result files are stored using Git LFS.
 
-### Step 2: Install MATLAB dependencies
+### Step 2: Install MATLAB Dependencies
 
-Open MATLAB R2025b and install the required toolboxes and model add-ons listed above.
+Open MATLAB R2025b and install the required toolboxes and model add-ons.
 
-Ensure that the model files have downloaded correctly and that the following files are available:
+Verify that the following files are available:
 
 ```text
 01_Original_Models/Final_Models.mat
 01_Original_Models/labelDefinitions.mat
 ```
 
-### Step 3: Open the project
+### Step 3: Open the Project
 
 Open the repository folder in MATLAB.
 
-The scripts use project-relative paths to locate the models, label definitions and output directories.
+The scripts use project-relative paths to locate the models, label definitions, input data, and output directories.
 
 No manual modification of local file paths should be necessary.
 
 ## 8. How to Run the Project
 
-### Main segmentation pipeline
+### Main Segmentation and Tracking Pipeline
 
 Open:
 
@@ -237,66 +270,65 @@ Run the script.
 
 The pipeline will:
 
-1. Load the pretrained YOLOX, SAM and DeepLab models.
+1. Load the pretrained YOLOX, SAM, and DeepLab models.
 2. Load the pixel-label definitions.
 3. Ask you to select an input traffic video.
-4. Sample and process the video frames.
+4. Process the video frames.
 5. Detect traffic objects using YOLOX.
 6. Generate object masks using SAM.
 7. Perform semantic segmentation using DeepLab.
 8. Combine the results into a unified pixel-label map.
-9. Save segmentation masks and visualization videos.
-10. Generate MATLAB Ground Truth data and open the Video Labeler workflow.
+9. Maintain vehicle identities through tracking.
+10. Save segmentation masks, tracking data, visualization videos, and MATLAB Ground Truth data.
 
-For a quick demonstration, select:
+For a demonstration, select:
 
 ```text
-data/sample/download.mp4
+data/sample/download7.mp4
 ```
 
-The main pipeline samples video frames at one-second intervals.
+### MATLAB Video Labeler Automation
 
-### Generated outputs
+The project includes a custom automation algorithm:
 
-The results are saved under:
+```text
++vision/+labeler/TrafficSegmentationAutomation.m
+```
+
+It integrates with MATLAB Video Labeler and applies the segmentation pipeline to generate pixel-label annotations automatically.
+
+The generated annotations can be reviewed and exported as MATLAB Ground Truth data.
+
+### Generated Outputs
+
+Results are saved under:
 
 ```text
 07_Test_Results/
 ```
 
-For each processed video, the pipeline generates:
+The output workflow generates:
 
 | Output | Description |
 |---|---|
 | Pixel-label PNG files | Indexed segmentation masks |
-| Processed video | Sampled video frames |
+| Processed video | Video with vehicle tracking visualization |
 | Masked video | Color visualization of segmentation |
 | Ground Truth MAT file | MATLAB-compatible annotation data |
+| Tracking CSV | Vehicle tracking records and IDs |
 | Pipeline settings MAT file | Saved pipeline configuration |
 
 Exact output filenames are generated using the selected input video's name.
 
-### Experimental vehicle tracking
+### Training Pipeline
 
-The repository also contains:
-
-```text
-03_Training_Code/FINAL_TRAFFIC_PIPELINE_TRACKING.m
-```
-
-This is a separate experimental pipeline that combines segmentation with persistent vehicle ID assignment.
-
-It is not required to run the main segmentation pipeline.
-
-### Training pipeline
-
-The repository includes:
+The repository also includes:
 
 ```text
 03_Training_Code/train_traffic_v2.m
 ```
 
-This script provides the training workflow for the semantic segmentation model using the included image and mask dataset.
+This script provides the semantic segmentation training workflow using the included image and mask dataset.
 
 Training is separate from the normal inference workflow.
 
@@ -309,58 +341,121 @@ The repository contains:
 - Nine target segmentation categories.
 - One short sample traffic video for testing.
 
-### Sample video specifications
+### Sample Video Specifications
 
 | Property | Value |
 |---|---|
-| File | `download.mp4` |
+| File | `download7.mp4` |
 | Duration | 5.18 seconds |
 | Resolution | 1920 × 1080 |
 | Frame rate | 30 FPS |
 | File size | Approximately 6.03 MB |
 | Source | AI-generated using Canva |
 
-**Sample video disclaimer:** The included sample video was AI-generated using Canva and is provided exclusively for testing and demonstration purposes. 
-## 10. Results and Testing
+**Sample video disclaimer:** The included sample video was AI-generated using Canva and is provided exclusively for testing and demonstration purposes.
 
-The project has been tested through video processing, object detection, semantic segmentation, mask generation and experimental vehicle tracking workflows.
+## 10. Results and Evaluation
 
-### Segmentation pipeline
+The project has been tested through segmentation, video processing, MATLAB Video Labeler automation, Ground Truth generation, and vehicle tracking workflows.
 
-The main pipeline produces:
+### Segmentation Evaluation
 
-- Nine-class indexed pixel-label masks.
-- Color-coded segmentation visualizations.
-- Processed video outputs.
-- MATLAB Ground Truth-compatible annotation data.
+The segmentation model was evaluated using 63 annotated image and mask pairs.
 
-The included sample video provides a reproducible input for testing the workflow.
+| Metric | Result |
+|---|---:|
+| Overall Pixel Accuracy | 95.78% |
+| Mean Intersection over Union (mIoU) | 87.85% |
 
-### Experimental vehicle tracking results
+#### Class-wise IoU
 
-One full-video tracking experiment produced the following results:
+| Category | IoU |
+|---|---:|
+| Road | 95.486% |
+| Footpath | 85.695% |
+| Building | 88.627% |
+| Tree | 95.648% |
+| Pole | 77.706% |
+| Vehicle | 98.231% |
+| Pedestrian | 89.431% |
+| TrafficLight | 96.437% |
+| Fence | 63.964% |
+
+Evaluation results are available in:
+
+```text
+07_Test_Results/Segmentation_IoU_Results.csv
+07_Test_Results/Segmentation_Evaluation.mat
+```
+
+These metrics describe the evaluated annotated dataset and should not be interpreted as guaranteed performance on every traffic video.
+
+### Vehicle Tracking Results
+
+One full-video experiment produced the following results:
 
 | Metric | Result |
 |---|---:|
 | Frames processed | 155 |
-| Vehicle detections | 818 |
-| Successful track assignments | 808 |
+| Total detections | 1,075 |
+| Tracking records | 818 |
 | Unique vehicle IDs | 10 |
-| Segmentation masks generated | 155 |
+| Frames covered | 155 |
 
-These measurements describe one experimental tracking run. They are not semantic segmentation accuracy scores and should not be interpreted as precision, recall, mean IoU or detection accuracy.
+These measurements describe one tracking experiment. Detection counts and tracking records represent different quantities and should not be treated as interchangeable.
 
-### Evaluation transparency
+### Video Labeler Automation and Time Comparison
 
-The project currently reports processing and tracking measurements from the tested runs. It does not claim a verified benchmark-level pixel segmentation accuracy.
+The custom automation algorithm was tested on a 155-frame video.
 
-Automatically generated masks should be reviewed before being treated as ground-truth annotations for model training or evaluation.
+A separate ten-frame comparison produced:
+
+| Metric | Result |
+|---|---:|
+| Manual annotation time | 28 min 25 sec |
+| Automated processing time | 21.41 sec |
+| Time saved | 28 min 3.59 sec |
+| Estimated time reduction | 98.74% |
+| Approximate speed improvement | 79.6× |
+
+**Measurement note:** The manual annotation time is a user-provided estimate, while the automated processing time was measured during execution. The comparison is illustrative and is not a controlled benchmark.
+
+### Ground Truth Validation
+
+The generated MATLAB Ground Truth dataset was checked for completeness.
+
+| Validation | Result |
+|---|---:|
+| Frames processed | 155 |
+| Valid segmentation masks | 155 |
+| Missing masks | 0 |
+| Mask resolution | 1080 × 1920 |
+| Pixel-label categories | 9 |
+
+All 155 masks were validated for availability and image dimensions.
+
+### Final Demonstration
+
+The approved comparison video displays the original traffic video alongside the processed output with vehicle tracking visualization.
+
+**[View Original vs. Processed Demonstration](07_Test_Results/download7_Results/Original_vs_Processed.mp4)**
+
+Additional outputs:
+
+- [Masked Segmentation Video](07_Test_Results/download7_Results/download7_MaskedVideo.mp4)
+- [Processed Tracking Video](07_Test_Results/download7_Results/video_download7_ProcessedVideo.mp4)
+
+### Evaluation Transparency
+
+Automatically generated masks should be reviewed before being treated as verified ground-truth annotations.
+
+Segmentation metrics, tracking measurements, and processing-time comparisons describe their respective experiments and are not interchangeable performance measures.
 
 ## 11. Generative AI and Development Disclosure
 
-Generative AI tools were used as supporting tools during development for technical explanations, debugging assistance, exploring implementation alternatives, code review and documentation.
+Generative AI tools were used as supporting tools during development for technical explanations, debugging assistance, exploring implementation alternatives, code review, and documentation.
 
-AI-generated suggestions were reviewed and selectively adapted during development. The project author remains responsible for understanding, testing and verifying the submitted implementation and its results.
+AI-generated suggestions were reviewed and selectively adapted during development. The project author remains responsible for understanding, testing, and verifying the submitted implementation and its results.
 
 The included sample video was independently identified as AI-generated content created using Canva. It is used only as synthetic test data.
 
@@ -370,8 +465,10 @@ This disclosure is provided in accordance with the [MathWorks Generative AI Guid
 
 - Segmentation quality depends on the pretrained models and input video conditions.
 - Automatically generated masks may contain classification or boundary errors.
-- Experimental tracking results are not a substitute for an independent tracking benchmark.
+- Vehicle tracking can be affected by occlusion, missed detections, and changes in object appearance.
+- Tracking IDs are experimental and are not guaranteed to remain consistent in every scene.
 - Generated annotations should be reviewed before use as verified ground truth.
+- Evaluation results are based on the included annotated dataset and tested video experiments.
 
 ## 13. References and Resources
 
