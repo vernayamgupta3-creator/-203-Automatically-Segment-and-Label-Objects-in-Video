@@ -2,7 +2,7 @@
 % MATLAB R2025b
 % Improvements over v1:
 %   1. Fixed validation crash (removed duplicate predict / 2-output dlfeval bug)
-%   2. Mini-batch training (batchSize = 4) for stable BatchNorm statistics
+%   %   2. Single-image mini-batch training (batchSize = 1)
 %   3. Combined Weighted Cross-Entropy + Soft Dice Loss for sharp edges & small classes
 %   4. Cosine learning rate schedule (starts higher for new head, decays smoothly)
 %   5. Clean augmentation (letterbox bars stay pure black; added color jitter)
@@ -13,7 +13,9 @@ clc;
 
 %% 1. PATHS AND SETTINGS
 
-projectRoot = 'C:\Users\HP\Downloads\Traffic_DeepLearning_V2';
+scriptPath = mfilename('fullpath');
+codeFolder = fileparts(scriptPath);
+projectRoot = fileparts(codeFolder);
 
 modelFile = fullfile(projectRoot, ...
     '01_Original_Models','Final_Models.mat');
