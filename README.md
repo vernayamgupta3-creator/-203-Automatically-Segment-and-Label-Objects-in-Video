@@ -289,16 +289,37 @@ data/sample/download7.mp4
 
 ### MATLAB Video Labeler Automation
 
-The project includes a custom automation algorithm:
+## Video Labeler Automation
 
-```text
-+vision/+labeler/TrafficSegmentationAutomation.m
-```
+The project includes a custom MATLAB Video Labeler automation algorithm that enables automated pixel-level annotation of traffic videos.
 
-It integrates with MATLAB Video Labeler and applies the segmentation pipeline to generate pixel-label annotations automatically.
+**Implementation:** `+vision/+labeler/TrafficSegmentationAutomation.m`
 
-The generated annotations can be reviewed and exported as MATLAB Ground Truth data.
+### Features
+- Integrates YOLOX, Segment Anything Model (SAM), and DeepLab.
+- Supports nine pixel-label classes: Road, Footpath, Building, Tree, Pole, Vehicle, Pedestrian, TrafficLight, and Fence.
+- Performs semantic segmentation and object detection.
+- Uses Kalman filtering and Hungarian assignment for vehicle tracking.
+- Generates categorical pixel-label matrices compatible with MATLAB Video Labeler.
+- Exports vehicle tracking information as a CSV file.
 
+### How to Run
+
+1. Open MATLAB Video Labeler.
+2. Load the traffic video.
+3. Create the nine required pixel-label definitions.
+4. Navigate to **Select Algorithm → Add Algorithm**.
+5. Select `TrafficSegmentationAutomation.m`.
+6. Choose the automation algorithm and click **Automate**.
+7. Review the generated segmentation labels.
+
+### Verification
+
+The custom automation algorithm was tested successfully in MATLAB Video Labeler. Segmentation output was visually verified, and vehicle tracking data was successfully exported.
+
+### Automation Screenshot
+
+![MATLAB Video Labeler Automation](07_Test_Results/VideoLabeler_Automation.png)
 ### Generated Outputs
 
 Results are saved under:
